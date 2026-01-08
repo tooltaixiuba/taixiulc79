@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MD5 TÀI XỈU VIP PRO MAX</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(160deg,#020024,#090979,#00d4ff);
+  min-height:100vh;
+  padding:14px;
+  color:#fff;
+}
+.container{
+  max-width:430px;
+  margin:auto;
+  background:rgba(0,0,0,.82);
+  border-radius:28px;
+  box-shadow:0 25px 60px rgba(0,0,0,.8);
+  overflow:hidden;
+}
+.header{
+  padding:28px 20px;
+  text-align:center;
+  background:linear-gradient(135deg,#ff0080,#ff8c00);
+}
+.header h1{
+  font-size:30px;
+  font-weight:900;
+  text-shadow:0 3px 8px #000;
+}
+.vip-badge{
+  margin-top:12px;
+  padding:8px 18px;
+  display:inline-block;
+  border-radius:20px;
+  font-weight:bold;
+  background:linear-gradient(45deg,#00ffff,#ff00ff);
+}
+.main{
+  padding:22px;
+}
+input{
+  width:100%;
+  padding:18px;
+  font-size:18px;
+  border-radius:18px;
+  border:3px solid #00ffff;
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  text-align:center;
+  margin-bottom:14px;
+}
+button{
+  width:100%;
+  padding:20px;
+  font-size:20px;
+  font-weight:900;
+  border-radius:20px;
+  border:none;
+  background:linear-gradient(135deg,#ff0080,#ff8c00);
+  color:#fff;
+  margin-bottom:16px;
+}
+.result{
+  display:none;
+  padding:22px;
+  border-radius:22px;
+  border:3px solid #00ffff;
+  background:rgba(255,255,255,.06);
+}
+.big{
+  font-size:48px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+.tai{color:#ff3b3b}
+.xiu{color:#00ff7f}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:18px;
+}
+.stat{
+  background:rgba(255,255,255,.08);
+  padding:14px;
+  border-radius:14px;
+  text-align:center;
+}
+.footer{
+  padding:16px;
+  text-align:center;
+  font-size:14px;
+  opacity:.8;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎲 MD5 VIP PRO MAX</h1>
+    <div class="vip-badge">MD5 VIP </div>
+  </div>
+
+  <div class="main">
+    <input id="loginKey" type="password" placeholder="🔑 Nhập key truy cập">
+    <button onclick="login()">ĐĂNG NHẬP</button>
+
+    <div id="box" style="display:none">
+      <input id="md5" maxlength="32" placeholder="Nhập MD5 32 ký tự">
+      <button onclick="predict()">DỰ ĐOÁN</button>
+
+      <div class="result" id="result">
+        <div id="kq"></div>
+        <div class="stats">
+          <div class="stat">Độ tin cậy<br><b id="acc">0%</b></div>
+          <div class="stat">Lượt phân tích<br><b id="count">0</b></div>
+          <div class="stat">Tỉ lệ thắng<br><b id="win">0%</b></div>
+          <div class="stat">Số may mắn<br><b id="luck">0</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© 2026 MD5 VIP PRO MAX</div>
+</div>
+
+<script>
+const LOGIN_KEY="mindz";
+const SECRET_KEY="mindzhehe";
+let count=0,win=0;
+
+function login(){
+  if(loginKey.value===LOGIN_KEY){
+    box.style.display="block";
+    alert("Đăng nhập thành công");
+  }else alert("Sai key");
+}
+
+/* ===== THUẬT TOÁN VIP PRO MAX ===== */
+function analyze(md5){
+  let tai=0,xiu=0,sum=0;
+
+  for(let i=0;i<32;i++){
+    let v=parseInt(md5[i],16);
+    sum+=v;
+    let w=SECRET_KEY.charCodeAt(i%SECRET_KEY.length)%7;
+    let t=v+w;
+
+    t%2===0?tai++:xiu++;
+    v>=8?tai+=0.6:xiu+=0.6;
+    if(i<8) tai+=0.4;
+    if(i>=12 && i<20) xiu+=0.4;
+  }
+
+  // Thuật toán phụ: nhị phân
+  let bin=parseInt(md5.slice(0,8),16).toString(2);
+  let ones=(bin.match(/1/g)||[]).length;
+  ones%2===0?tai+=2:xiu+=2;
+
+  // 4 ký tự cuối
+  parseInt(md5.slice(-4),16)%2===0?tai+=3:xiu+=3;
+
+  sum%2===0?tai+=2:xiu+=2;
+
+  return {tai,xiu,sum};
+}
+
+function predict(){
+  let md5v=md5.value.trim();
+  if(md5v.length!=32||!/^[0-9a-fA-F]+$/.test(md5v)){
+    alert("MD5 không hợp lệ");return;
+  }
+  count++;
+  let r=analyze(md5v);
+  let tai=r.tai>=r.xiu;
+  let conf=Math.min(99,72+Math.floor(Math.abs(r.tai-r.xiu)*6));
+  if(conf>=80) win++;
+
+  result.style.display="block";
+  kq.innerHTML=`
+    <div class="big ${tai?'tai':'xiu'}">${tai?'TÀI':'XỈU'}</div>
+    <div>Độ tin cậy: <b>${conf}%</b></div>
+  `;
+  acc.innerText=conf+"%";
+  countEl=count;
+  count.innerText=count;
+  winEl=win;
+  win.innerText=Math.round(win/count*100)+"%";
+  luck.innerText=r.sum%100;
+}
+</script>
+</body>
+</html>
